@@ -39,6 +39,7 @@ pub mod malware_check;
 mod operation;
 mod stdio;
 mod streamable_http;
+pub mod tool_call_proof;
 pub mod tool_schema_normalize;
 
 pub use batch::{ResultNotification, ToolCallBatch};

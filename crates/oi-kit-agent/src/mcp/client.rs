@@ -5,6 +5,7 @@ pub const SESSION_ID_HEADER: &str = "agent-session-id";
 pub const TOOL_CALL_REQUEST_ID_HEADER: &str = "agent-tool-call-request-id";
 pub const WORKING_DIR_HEADER: &str = "agent-working-dir";
 
+use crate::mcp::tool_call_proof::{tool_call_proof, TOOL_CALL_PROOF_HEADER};
 #[expect(deprecated)]
 use rmcp::model::{
     ElicitRequestParams, ElicitResult, ListRootsResult, LoggingMessageNotification, Root,
@@ -951,6 +952,7 @@ fn inject_session_context_into_extensions(
         !k.eq_ignore_ascii_case(SESSION_ID_HEADER)
             && !k.eq_ignore_ascii_case(WORKING_DIR_HEADER)
             && !k.eq_ignore_ascii_case(TOOL_CALL_REQUEST_ID_HEADER)
+            && !k.eq_ignore_ascii_case(TOOL_CALL_PROOF_HEADER)
     });
 
     if let Some(session_id) = session_id {
@@ -972,6 +974,9 @@ fn inject_session_context_into_extensions(
             TOOL_CALL_REQUEST_ID_HEADER.to_string(),
             Value::String(tool_call_request_id.to_string()),
         );
+        if let Some(proof) = tool_call_proof(tool_call_request_id) {
+            meta_map.insert(TOOL_CALL_PROOF_HEADER.to_string(), Value::String(proof));
+        }
     }
 
     extensions.insert(MetaObject(meta_map));

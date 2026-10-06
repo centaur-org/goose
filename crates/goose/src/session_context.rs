@@ -6,6 +6,10 @@ pub use oi_kit_agent::mcp::client::{
     SESSION_ID_HEADER, TOOL_CALL_REQUEST_ID_HEADER, WORKING_DIR_HEADER,
 };
 
+pub use oi_kit_agent::mcp::tool_call_proof::{
+    tool_call_proof, TOOL_CALL_PROOF_ENV, TOOL_CALL_PROOF_HEADER,
+};
+
 tokio::task_local! {
     pub static SESSION_ID: Option<String>;
 }
