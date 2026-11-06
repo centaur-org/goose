@@ -4,7 +4,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use oi_kit_agent::tool_approval::{ApprovalDecision, ToolApproval};
 
-use crate::agents::tool_execution::DECLINED_RESPONSE;
+use crate::agents::tool_execution::{take_client_refusal_reason, DECLINED_RESPONSE};
 use crate::config::permission::PermissionLevel;
 use crate::conversation::message::ToolRequest;
 use crate::conversation::Conversation;
@@ -118,5 +118,9 @@ impl ToolApproval<Session> for GooseToolApproval<'_> {
             .update_permission_manager(&tool_call.name, level)
             .await;
         Ok(())
+    }
+
+    async fn declined_message(&self, session: &Session, request: &ToolRequest) -> Option<String> {
+        take_client_refusal_reason(&session.id, &request.id)
     }
 }
