@@ -199,7 +199,7 @@ async fn a_failed_compact_command_reports_the_error_and_keeps_working() -> Resul
 
     let failed = pipeline.run(["/compact"]).await?;
     assert_eq!(failed.history_replacements(), 0);
-    failed.assert_message(-1, Error, "summarizer offline");
+    failed.assert_message(-1, Error, "The model was busy, so this stopped");
     assert!(failed
         .conversation()
         .messages()
@@ -293,7 +293,7 @@ async fn a_failed_in_band_request_reports_the_error_and_restores_the_prompt() ->
     let failed = pipeline.run(["continue"]).await?;
 
     assert_eq!(failed.history_replacements(), 0);
-    failed.assert_message(-1, Error, "summarizer offline");
+    failed.assert_message(-1, Error, "The model was busy, so this stopped");
     assert_eq!(failed.emitted_error_kinds().len(), 1);
     let conversation = failed.conversation();
     let prompt = conversation
