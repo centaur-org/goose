@@ -71,6 +71,30 @@ fn seen_message(ids: &[&str]) -> Message {
     message
 }
 
+fn seen_ids(messages: &[Message]) -> HashSet<&str> {
+    messages
+        .iter()
+        .filter(|message| !message.is_agent_visible() && !message.is_user_visible())
+        .filter_map(|message| message.metadata.operation_note(APPROVAL_OPERATION, SEEN))
+        .filter_map(serde_json::Value::as_array)
+        .flatten()
+        .filter_map(serde_json::Value::as_str)
+        .collect()
+}
+
+/// centaur: the calls of `messages` (a turn) this operation allowed, by policy or by the user, so
+/// an app can act on a call between its approval and its run. A session saved before approval was
+/// recorded this way marks its allowed calls executable instead.
+pub fn approved_tool_call_ids(messages: &[Message]) -> HashSet<&str> {
+    let mut approved = seen_ids(messages);
+    approved.extend(
+        pending_tool_requests(messages)
+            .filter(|request| request_executable(request) == Some(true))
+            .map(|request| request.id.as_str()),
+    );
+    approved
+}
+
 /// Optional policy step. Place it before tool handlers; it yields the turn while
 /// any of its confirmation requests are unanswered.
 pub struct ToolApprovalOperation<'a, S> {
@@ -191,14 +215,7 @@ where
         emit: &Emitter,
     ) -> Result<OperationResult<E>> {
         let messages = messages_since_kickoff(conversation)?;
-        let seen: HashSet<_> = messages
-            .iter()
-            .filter(|message| !message.is_agent_visible() && !message.is_user_visible())
-            .filter_map(|message| message.metadata.operation_note(APPROVAL_OPERATION, SEEN))
-            .filter_map(serde_json::Value::as_array)
-            .flatten()
-            .filter_map(serde_json::Value::as_str)
-            .collect();
+        let seen = seen_ids(messages);
         let mut confirmations = HashSet::new();
         let mut answers = HashMap::new();
         for action in messages
