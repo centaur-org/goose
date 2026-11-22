@@ -2931,9 +2931,7 @@ echo start >> "$PLUGIN_ROOT/hook.log"
             if let AgentEvent::Message(message) = event? {
                 if message.content.iter().any(|content| {
                     content.as_error().is_some_and(|error| {
-                        error
-                            .message
-                            .contains("Please start a new session to continue")
+                        error.kind == crate::conversation::message::MessageErrorKind::Refusal
                     })
                 }) {
                     emitted_refusal_id = message.id;
