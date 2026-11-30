@@ -108,6 +108,10 @@ llama-cpp-sys-2 = { version = "=0.1.146", default-features = false }
 
 [patch.crates-io]
 cudaforge = { git = "https://github.com/jbg/cudaforge", rev = "e7c1967340e40673db98dc9e17da0f04834a456f" }
+# docx-rs 0.4.22 on crates.io requires zip ^8.6.0, which has open RustSec advisories (fixed in
+# zip >= 9.0.5). Upstream master at this rev is still 0.4.22 and requires zip 9.0.5. Drop this
+# once a docx-rs release on crates.io requires zip 9.
+docx-rs = { git = "https://github.com/bokuweb/docx-rs", rev = "3b959fa73e6ea78a3c96ab50416407b2c3b8fa7a" }
 
 # Dependencies don't need debug info. You rarely step-debug into third-party
 # crates, but their DWARF dominates `target/debug` — roughly 50-70% of each
